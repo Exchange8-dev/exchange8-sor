@@ -79,7 +79,7 @@ graph TD
         GW["Exchange8:Gateway (route requests, re-posts, admin surfaces)"]
         VFE["Exchange8:VFeeds (STAMP CBBO quotes)"]
         VEN["External venues (FIX 4.x)"]
-        ADM["Exchange admin (Sentin8:Dash RFW via Sentin8:BFF)"]
+        ADM["Exchange admin (Sentin8:Dash SDUI via Sentin8:BFF)"]
         MES["Exchange8:ME (internal post target for POST phase)"]
         CLR["Exchange8:Clearing (routed trade mirror)"]
     end
@@ -91,7 +91,7 @@ graph TD
         SES["venue_sessions.rs - VenueSessions FSM · ResendBuffer · StampCbboAdapter"]
         FIXT["Outbound venue FIX session tasks (per venue; crates/fix engine)"]
         PERSIST["Shell persistence: capped pool · sentin8_set_tenant_context · outbox relay · audit pusher"]
-        REG["registration.rs - scope-mirror Shield set, pg role, M2M grants, RFW pages routing/legs, error codes"]
+        REG["registration.rs - scope-mirror Shield set, pg role, M2M grants, SDUI pages routing/legs, error codes"]
     end
 
     subgraph Platform["Sentin8 platform planes"]
@@ -105,7 +105,7 @@ graph TD
     DB[("db exchange8, schema sor: routing_token · routing_option · routing_connection · routed_order · routed_leg · routing_trade (+ _amend) · trade_venue_charge · market_slice · outbox · audit_journal")]
 
     GW -- "route/reject requests + leg events (M2M, Shield action exchange8:sor:decide over routing read/write scopes)" --> HTTP
-    ADM -- "RFW pages /v1/admin/ui/routing · /v1/admin/ui/legs" --> HTTP
+    ADM -- "SDUI pages /v1/admin/ui/routing · /v1/admin/ui/legs" --> HTTP
     HTTP -- "Shield evaluate (shared cache)" --> SHIELD
     HTTP --> DEC
     DEC --> LED
@@ -279,7 +279,7 @@ buffers, and the STAMP CBBO adapter. The broker-less FIX engine lives in
   order/leg lifecycle (the `exchange8:routing:*` family) - schema and
   relay are in place; the writer is the remaining work.
 - Declared admin surfaces (`/v1/admin/routing`, `/v1/admin/legs` with
-  their RFW pages) and the session-management/sequence-reset operations:
+  their SDUI pages) and the session-management/sequence-reset operations:
   shapes are declared at enrollment; the handlers are the open surface.
 - Dynamic-charge tiers (`price_factor`, dynamic book charge fallback)
   beyond the banded `trade_venue_charge` lookup.

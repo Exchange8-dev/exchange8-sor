@@ -42,7 +42,7 @@
 | Routed trade records & amendments | Venue fills recorded per leg with liquidity marker, plus a formal amendment trail for corrections |
 | Internal routing home | The remainder can always be posted internally (re-posted to the matching engine through the Gateway re-post path) when a venue is not configured or exhausted |
 | Cancel propagation | Client cancels arriving via the Gateway are pushed to outstanding venue legs synchronously, then the remainder is re-posted per policy |
-| Admin surfaces | Routed-order blotter with leg drill-in, routing tables, session controls (enable/disable, sequence reset), Shield policy administration, and the declared `routing`/`legs` RFW pages |
+| Admin surfaces | Routed-order blotter with leg drill-in, routing tables, session controls (enable/disable, sequence reset), Shield policy administration, and the declared `routing`/`legs` SDUI pages |
 | Durable change events | Routing and trade facts delivered durably through the platform event bus for clearing, surveillance, and member notifications |
 
 ### What the service does NOT own (business boundary)
@@ -114,7 +114,7 @@
 | Capability | Business rule |
 |---|---|
 | Routing configuration | Tokens, marketable options, connections, market slices, and venue-charge bands are admin-managed per environment |
-| Routed-order blotter | Routed orders and their legs are viewable with drill-in from the admin surface (`routing`, `legs` RFW pages) |
+| Routed-order blotter | Routed orders and their legs are viewable with drill-in from the admin surface (`routing`, `legs` SDUI pages) |
 | Session telemetry | Per-session state, in/out sequence state, and live leg load are exposed to operations |
 | Policy administration | Shield policy sets governing who may trigger routing decisions and who administers them are managed on the shared policy surface |
 | Durable events | Routing lifecycle and trade facts are emitted through the platform event bus idempotently (per change) |

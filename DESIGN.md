@@ -115,7 +115,7 @@ The binary boots via `sentin8::shell::serve`:
    plus `sentin8:sys:admin`/sys-org/env-admin permits), the
    `exchange8_sor_service` PostgreSQL role (database `exchange8`, no
    BYPASSRLS, no cross-schema grants), the single error code
-   `exchange8_strategy_code_invalid` (HTTP 422), the RFW admin pages
+   `exchange8_strategy_code_invalid` (HTTP 422), the SDUI admin pages
    (`routing`, `legs`), M2M workloads, and the `init` SQL for the `sor`
    schema.
 
@@ -125,7 +125,7 @@ The binary boots via `sentin8::shell::serve`:
 graph TD
     subgraph IngestS["Admission plane"]
         GWX["Gateway route/reject request + leg-event call sites (exchange8:sor:decide)"]
-        ADMX["Admin call sites: RFW routing/legs pages, policy admin (Shield mount)"]
+        ADMX["Admin call sites: SDUI routing/legs pages, policy admin (Shield mount)"]
         FEEDX["Feed plane: STAMP CBBO frames (VFeeds)"]
     end
     subgraph DecideX["Decision plane (pure)"]
@@ -249,7 +249,7 @@ sequenceDiagram
     CLR->>CLR: persist routed-trade mirror (+ amend flow on amendments)
 ```
 
-### Request lifecycle - admin (RFW)
+### Request lifecycle - admin (SDUI)
 
 ```mermaid
 sequenceDiagram
@@ -259,7 +259,7 @@ sequenceDiagram
     participant SH as Shield cache (SharedAdminState)
     participant DBX as sor schema + sor.outbox / sor.audit_journal
 
-    UI->>SOR: admin surface (RFW page routing/legs, delegated bearer user token)
+    UI->>SOR: admin surface (SDUI page routing/legs, delegated bearer user token)
     SOR->>SH: Shield evaluate (scope-mirror, tenant forbid wins)
     alt denied
         SOR-->>UI: 403 (fail-closed)
@@ -267,7 +267,7 @@ sequenceDiagram
         SOR->>DBX: read/copy routing configuration or routed-order facts (RLS-scoped, same-connection context)
         SOR->>DBX: mutation + same-tx outbox/journal rows (configuration changes)
         DBX-->>DBX: pg_notify sor_outbox_changed → relay, audit pusher → Sys
-        SOR-->>UI: page payload (rendered by the RFW renderer)
+        SOR-->>UI: page payload (rendered by the SDUI renderer)
     end
 ```
 
@@ -489,7 +489,7 @@ stateDiagram-v2
 |---|---|---|---|
 | Upstream services (M2M) | route request / reject request / leg events streams | bearer verify → tenant resolve → Shield (`exchange8:sor:decide` over the mirror of `exchange8:routing:read`, `exchange8:routing:write`; also `sentin8:sys:admin`, sys org/env admins) | internal streams per the design's API surface (open mounting, §10) |
 | Admin / Shield | `GET/PUT/DELETE /v1/admin/policy-sets{,/{name},/{name}/test}`, `POST /v1/admin/policy-sets/{enforce,shadow,disable}`, `GET/PUT/DELETE /v1/admin/relations{,/check}`, `GET/PUT/DELETE /v1/admin/attributes` | `exchange8:sor:policy:read` / `exchange8:sor:policy:write` (scope mirror also covers `sentin8:sys:admin`, sys org/env admins) | shared Shield admin API mount (wired in `extend_router`) |
-| Admin (declared) | `GET /v1/admin/ui/routing` + `/v1/admin/routing`; `GET /v1/admin/ui/legs` + `/v1/admin/legs` | role `exchange8:sor:admin` (admin scopes: `exchange8:routing:read`, `exchange8:routing:write`, `exchange8:sor:policy:{read,write}`) | RFW pages `routing` (icon `0xe8d2`), `legs` (icon `0xe5d9`) |
+| Admin (declared) | `GET /v1/admin/ui/routing` + `/v1/admin/routing`; `GET /v1/admin/ui/legs` + `/v1/admin/legs` | role `exchange8:sor:admin` (admin scopes: `exchange8:routing:read`, `exchange8:routing:write`, `exchange8:sor:policy:{read,write}`) | SDUI pages `routing` (icon `0xe8d2`), `legs` (icon `0xe5d9`) |
 | Health | `GET /v1/health` | unauthenticated (shell) | liveness for Sentin8:Captain |
 | Error contract | `exchange8_strategy_code_invalid` | - | HTTP 422; the only declared error code |
 | Out | Bus `POST /v1/produce` | M2M `sentin8:bus:produce` + `sentin8:bus:consume` | workloads `exchange8:sor`/`sor`; plus `sentin8:stat:measure` |
@@ -846,7 +846,7 @@ graph TD
 - **Deliberately not tested here:** venue simulators / FIX-mock fill and
   reject drills (the vertical's venue-simulator suites once the FIX
   drive is wired), platform token-verification internals, MemBus/Bus/Sys
-  wire formats, RFW rendering, and Flutter surfaces - platform-owned
+  wire formats, SDUI rendering, and Flutter surfaces - platform-owned
   suites (the platform testing strategy doc); E2E UI lives at platform
   level.
 
@@ -864,7 +864,7 @@ graph TD
 - Per-change `event_type` strings written into `sor.outbox` for the
   routed order/leg/trade lifecycle (the `exchange8:routing:*` family);
   the schema and relay are in place, the writer is remaining work.
-- Declared admin handlers for the RFW pages `/v1/admin/ui/routing` +
+- Declared admin handlers for the SDUI pages `/v1/admin/ui/routing` +
   `/v1/admin/ui/legs` (data endpoints `/v1/admin/routing`,
   `/v1/admin/legs`), session-management controls (enable/disable
   connection, sequence reset, logout) and the routed-order blotter with
