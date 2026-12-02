@@ -1,6 +1,5 @@
 # Exchange8:SOR
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](../../LICENSE)
-[![Built with Rust](https://img.shields.io/badge/Built%20with-Rust-orange.svg)](https://www.rust-lang.org/)
 [![Docs](https://img.shields.io/badge/docs/read-3aa757.svg)](https://exchange8.dev/docs/services/sor)
 [![Website](https://img.shields.io/badge/website-exchange8.dev-1a73e8.svg)](https://exchange8.dev)
 ## 1. Summary
@@ -22,7 +21,7 @@ FIX 4.x links (logon, heartbeat, test-request probes, resend buffers);
 quotes arrive as TSX **STAMP CBBO** frames normalized to consolidated
 top-of-book events.
 
-The service core is a set of pure, deterministic modules - the strategy
+The service core is a set of in-process, deterministic modules - the strategy
 code parser (`sor.rs`), the phase machine and routed-order ledger
 (`routing.rs`), and the venue session supervisor + feed adapter
 (`venue_sessions.rs`) - wrapped in the shared Sentin8 platform shell
